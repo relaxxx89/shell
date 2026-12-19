@@ -54,9 +54,11 @@ StyledListView {
         }
     }
 
-    model: ScriptModel {
-        values: root.resultsForText(root.displayText)
-        onValuesChanged: root.currentIndex = 0
+    // Workaround for ScriptModel::updateValuesUnique crash
+    model: root.resultsForText(root.displayText)
+
+    onModelChanged: {
+        root.currentIndex = 0
     }
 
     spacing: Tokens.spacing.small
