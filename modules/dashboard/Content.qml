@@ -146,13 +146,14 @@ Item {
 
                         sourceComponent: modelData.component
 
-                        Component.onCompleted: active = Qt.binding(() => {
-                            if (index === view.currentIndex)
-                                return true;
-                            const vx = Math.floor(view.visibleArea.xPosition * view.contentWidth);
-                            const vex = Math.floor(vx + view.visibleArea.widthRatio * view.contentWidth);
-                            return (vx >= x && vx <= x + implicitWidth) || (vex >= x && vex <= x + implicitWidth);
-                        })
+                        // Was: `active` was assigned in Component.onCompleted to an overlap test of this
+                        // Loader's own x/implicitWidth against view.visibleArea. The row layout depends on
+                        // which panes are loaded, so the binding fed back into itself: "Binding loop
+                        // detected for property active". While panes were being instantiated `active`
+                        // flipped on/off, tearing down children mid-incubation ("Object or context
+                        // destroyed during incubation") and leaving panes (Media tab: cover, lyrics)
+                        // permanently unloaded. Same intent (current tab + neighbours), no geometry read.
+                        active: Math.abs(index - view.currentIndex) <= 1
                     }
                 }
             }
