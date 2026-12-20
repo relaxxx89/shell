@@ -60,19 +60,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.large
 
-        Connections {
-            function onSubPageClosed(): void {
-                if (root.success)
-                    return;
-
-                const ssid = ssidField.text.trim();
-                if (ssid)
-                    Nmcli.forgetNetwork(ssid);
-            }
-
-            target: root.nState
-        }
-
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.extraSmall

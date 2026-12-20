@@ -210,7 +210,8 @@ Item {
         }
 
         onPositionChanged: event => {
-            if (!dragging && Math.abs(event.y - startY) > drag.threshold)
+            // drag.threshold была ReferenceError (несуществующий id drag) — перетаскивание не работало
+            if (!dragging && Math.abs(event.y - startY) > Tokens.spacing.medium)
                 dragging = true;
 
             if (dragging)

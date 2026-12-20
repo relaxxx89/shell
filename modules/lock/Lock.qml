@@ -18,6 +18,8 @@ Scope {
         id: lock
 
         signal unlock
+        // Лок, запрошенный во время unlock-анимации, не должен потеряться
+        property bool pendingLock: false
 
         onSecureChanged: SessionManager.locked = secure
 
@@ -35,11 +37,14 @@ Scope {
 
     Connections {
         function onLockRequested(): void {
+            if (lock.locked)
+                lock.pendingLock = true;
             lock.locked = true;
             Qt.callLater(() => SessionManager.locked = lock.locked);
         }
 
         function onUnlockRequested(): void {
+            lock.pendingLock = false;
             if (lock.locked)
                 lock.unlock();
         }

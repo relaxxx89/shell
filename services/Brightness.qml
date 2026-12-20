@@ -171,6 +171,8 @@ Singleton {
         readonly property string busNum: ddcInfo?.busNum ?? ""
         readonly property bool isAppleDisplay: root.appleDisplayPresent && modelData.model.startsWith("StudioDisplay")
         property real brightness
+        // Готовность после первой инициализации: OSD не должен выезжать на стартовое чтение яркости
+        property bool ready: false
         property real queuedBrightness: NaN
 
         readonly property Process initProc: Process {
@@ -183,6 +185,7 @@ Singleton {
                         const [, , , cur, max] = text.split(" ");
                         monitor.brightness = parseInt(cur) / parseInt(max);
                     }
+                    monitor.ready = true;
                 }
             }
         }

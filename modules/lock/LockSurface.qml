@@ -79,10 +79,16 @@ WlSessionLockSurface {
                 }
             }
         }
-        PropertyAction {
-            target: root.lock
-            property: "locked"
-            value: false
+        ScriptAction {
+            script: {
+                // Гонка unlock-анимации: новый lockRequested не должен разблокировать сессию
+                if (root.lock.pendingLock) {
+                    root.lock.pendingLock = false;
+                    initAnim.restart();
+                } else {
+                    root.lock.locked = false;
+                }
+            }
         }
     }
 

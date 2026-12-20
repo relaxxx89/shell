@@ -50,23 +50,26 @@ Item {
 
     Connections {
         function onMutedChanged(): void {
-            root.show();
             root.muted = Audio.muted;
+            root.show();
         }
 
         function onVolumeChanged(): void {
-            root.show();
             root.volume = Audio.volume;
+            root.show();
         }
 
         function onSourceMutedChanged(): void {
-            root.show();
             root.sourceMuted = Audio.sourceMuted;
+            // Микрофонный OSD только при включённом слайдере (иначе ключ не влиял на событие)
+            if (root.Config.osd.enableMicrophone)
+                root.show();
         }
 
         function onSourceVolumeChanged(): void {
-            root.show();
             root.sourceVolume = Audio.sourceVolume;
+            if (root.Config.osd.enableMicrophone)
+                root.show();
         }
 
         target: Audio
@@ -74,11 +77,23 @@ Item {
 
     Connections {
         function onBrightnessChanged(): void {
-            root.show();
             root.brightness = root.monitor?.brightness ?? 0;
+            // Не выезжать на первую инициализацию яркости (Monitor.ready) и при выключенном слайдере
+            if (root.monitor?.ready && root.Config.osd.enableBrightness)
+                root.show();
         }
 
         target: root.monitor
+    }
+
+    // Внешнее включение OSD (IPC/шорткаты) тоже взводит таймер скрытия
+    Connections {
+        function onOsdChanged(): void {
+            if (root.screenState.osd && root.Config.osd.enabled)
+                timer.restart();
+        }
+
+        target: root.screenState
     }
 
     Timer {

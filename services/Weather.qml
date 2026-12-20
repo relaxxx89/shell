@@ -215,14 +215,22 @@ Singleton {
         const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=${lang}&format=json`;
 
         Requests.get(url, text => {
-            const json = JSON.parse(text);
+            // Битый ответ (HTML прокси/captive portal) не должен ронять сервис
+            let json;
+            try {
+                json = JSON.parse(text);
+            } catch (e) {
+                console.warn("geocode: invalid JSON");
+                return;
+            }
             if (json.results && json.results.length > 0) {
                 const result = json.results[0];
                 loc = result.latitude + "," + result.longitude;
                 city = fixCityName(result.name);
             } else {
+                // Нет результатов: не звать reload() рекурсивно (бесконечный цикл запросов)
                 loc = "";
-                reload();
+                console.warn("geocode: no results for", cityName);
             }
         });
     }
@@ -347,7 +355,13 @@ Singleton {
         interval: 3600000 // 1 hour
         running: true
         repeat: true
-        onTriggered: fetchWeatherData()
+        // Ретрай: если стартовая геолокация не удалась (гонка с сетью), часовой тик пробует снова
+        onTriggered: {
+            if (!loc && !ipApiRequestPending)
+                reload();
+            else
+                fetchWeatherData();
+        }
     }
 
     Timer {
